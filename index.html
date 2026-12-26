@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Адвент-календарь 2027</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Montserrat:wght@400;600;700&display=swap');
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Montserrat', sans-serif;
+  background: #1e3a2a;
+  color: #f5f0e1;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.screen {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 20px;
+  background: radial-gradient(circle at center, #264a36 0%, #14281d 100%);
+  overflow-y: auto;
+}
+
+.screen.active { display: flex; }
+
+/* ---------- Экран 1: конверт ---------- */
+.envelope-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.envelope {
+  max-width: 320px;
+  width: 80vw;
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgba(0,0,0,.6);
+  cursor: pointer;
+  transition: transform .2s ease;
+}
+
+.envelope.shake { animation: shake .6s ease; }
+
+@keyframes shake {
+  0%   { transform: rotate(0deg) scale(1); }
+  20%  { transform: rotate(-4deg) scale(1.05); }
+  40%  { transform: rotate(4deg) scale(1.05); }
+  60%  { transform: rotate(-3deg) scale(1.05); }
+  80%  { transform: rotate(3deg) scale(1.05); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+.hint {
+  font-family: 'Caveat', cursive;
+  font-size: 1.8rem;
+  color: #f5f0e1;
+  opacity: .85;
+}
+
+/* ---------- Экран 2: календарь ---------- */
+#calendar-screen {
+  justify-content: flex-start;
+  padding-top: 40px;
+  background: #2f4f3e;
+}
+
+.title {
+  font-family: 'Caveat', cursive;
+  font-size: 4rem;
+  color: #fff;
+  line-height: 1;
+}
+
+.subtitle {
+  letter-spacing: 4px;
+  font-size: .9rem;
+  color: #c7d6c9;
+  margin-bottom: 30px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  width: 100%;
+  max-width: 520px;
+  margin-bottom: 40px;
+}
+
+.day {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .25s ease, box-shadow .25s ease;
+  user-select: none;
+  overflow: hidden;
+}
+
+.day:hover:not(.locked):not(.opened) {
+  transform: scale(1.06);
+  box-shadow: 0 0 18px rgba(255,255,255,.35);
+}
+
+.day.available {
+  background: #e8e2d0;
+  color: #1e3a2a;
+}
+
+.day.locked {
+  background: #3a5a47;
+  color: rgba(255,255,255,.25);
+  cursor: not-allowed;
+  filter: brightness(.8);
+}
+
+.day.opened {
+  background: #b23a32;
+  color: #fff;
+  cursor: default;
+  animation: pop .4s ease;
+}
+
+@keyframes pop {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+.day.opened:nth-child(3n+1) { background: #e8e2d0; color: #1e3a2a; }
+.day.opened:nth-child(3n+2) { background: #b23a32; color: #fff; }
+.day.opened:nth-child(3n)   { background: #9fb5a3; color: #1e3a2a; }
+
+.day .emoji {
+  position: absolute;
+  bottom: 6px;
+  right: 8px;
+  font-size: 1.2rem;
+}
+
+/* ---------- Экран 3: открытка ---------- */
+#card-screen {
+  background: rgba(10, 20, 14, .95);
+  z-index: 10;
+}
+
+.card-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  animation: fadeIn .8s ease;
+}
+
+.card {
+  max-width: 420px;
+  width: 85vw;
+  border-radius: 10px;
+  box-shadow: 0 25px 70px rgba(0,0,0,.7);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(.9); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.btn {
+  background: #b23a32;
+  color: #fff;
+  border: none;
+  padding: 12px 28px;
+  border-radius: 30px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background .2s;
+}
+
+.btn:hover { background: #8f2b24; }
+
+@media (max-width: 480px) {
+  .title { font-size: 3rem; }
+  .grid { gap: 10px; max-width: 360px; }
+  .day { font-size: 1.2rem; border-radius: 10px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ЭКРАН 1: КОНВЕРТ -->
+<section id="envelope-screen" class="screen active">
+  <div class="envelope-wrapper">
+    <!-- ЗАМЕНИ ССЫЛКУ НА СВОЮ КАРТИНКУ КОНВЕРТА -->
+    <img src="envelope.jpg"
+         alt="Конверт" id="envelope" class="envelope">
+    <p class="hint">Нажми на конверт ✉️</p>
+  </div>
+</section>
+
+<!-- ЭКРАН 2: КАЛЕНДАРЬ -->
+<section id="calendar-screen" class="screen">
+  <h1 class="title">Advent</h1>
+  <p class="subtitle">CALENDAR · 2026–2027</p>
+  <div id="calendar-grid" class="grid"></div>
+</section>
+
+<!-- ЭКРАН 3: ОТКРЫТКА -->
+<section id="card-screen" class="screen">
+  <div class="card-wrapper">
+    <!-- ЗАМЕНИ ССЫЛКУ НА СВОЮ КАРТИНКУ ОТКРЫТКИ -->
+    <img src="card.jpg"
+         alt="С Новым 2027 годом!" class="card">
+    <button id="close-card" class="btn">Закрыть</button>
+  </div>
+</section>
+
+<script>
+const START_MONTH = 12, START_YEAR = 2026, START_DAY = 10;
+const END_MONTH   = 1,  END_YEAR   = 2027, END_DAY   = 1;
+const emojis = ['❄️','🎄','⭐','🎁','🕯️','🔔','☃️','🍬','🧦','🦌','✨','🎅'];
+
+function generateDates() {
+  const dates = [];
+  let y = START_YEAR, m = START_MONTH, d = START_DAY;
+  while (true) {
+    dates.push({ year: y, month: m, day: d });
+    if (y === END_YEAR && m === END_MONTH && d === END_DAY) break;
+    d++;
+    const daysInMonth = new Date(y, m, 0).getDate();
+    if (d > daysInMonth) { d = 1; m++; if (m > 12) { m = 1; y++; } }
+  }
+  return dates;
+}
+const allDates = generateDates();
+
+const envelopeScreen = document.getElementById('envelope-screen');
+const calendarScreen = document.getElementById('calendar-screen');
+const cardScreen     = document.getElementById('card-screen');
+const envelope       = document.getElementById('envelope');
+const grid           = document.getElementById('calendar-grid');
+const closeCardBtn   = document.getElementById('close-card');
+
+envelope.addEventListener('click', () => {
+  envelope.classList.add('shake');
+  setTimeout(() => {
+    envelopeScreen.classList.remove('active');
+    calendarScreen.classList.add('active');
+    buildCalendar();
+  }, 600);
+});
+
+function isUnlocked(dateObj) {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const target = new Date(dateObj.year, dateObj.month - 1, dateObj.day);
+  return today >= target;
+}
+
+function buildCalendar() {
+  grid.innerHTML = '';
+  allDates.forEach((dateObj, index) => {
+    const unlocked = isUnlocked(dateObj);
+    const cell = document.createElement('div');
+    cell.className = 'day ' + (unlocked ? 'available' : 'locked');
+    const num = document.createElement('span');
+    num.textContent = String(dateObj.day).padStart(2, '0');
+    cell.appendChild(num);
+    if (unlocked) cell.addEventListener('click', () => openDay(cell, index));
+    grid.appendChild(cell);
+  });
+}
+
+function openDay(cell, index) {
+  if (cell.classList.contains('opened')) return;
+  cell.classList.remove('available');
+  cell.classList.add('opened');
+  const emoji = document.createElement('span');
+  emoji.className = 'emoji';
+  emoji.textContent = emojis[index % emojis.length];
+  cell.appendChild(emoji);
+  if (index === allDates.length - 1) {
+    setTimeout(() => {
+      calendarScreen.classList.remove('active');
+      cardScreen.classList.add('active');
+    }, 700);
+  }
+}
+
+closeCardBtn.addEventListener('click', () => {
+  cardScreen.classList.remove('active');
+  calendarScreen.classList.add('active');
+});
+</script>
+</body>
+</html>
